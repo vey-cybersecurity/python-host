@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} | Vaii Store</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    {% include 'share/navbar.html' %}
+
+    <main>
+        <section class="container">
+            <div style="display: flex; gap: 4rem; flex-wrap: wrap;">
+                <!-- Product Image -->
+                <div style="flex: 1; min-width: 300px;">
+                    <div class="glass" style="padding: 1rem; border-radius: 20px;">
+                        <img src="{{ product.image }}" alt="{{ product.name }}" style="width: 100%; border-radius: 12px; object-fit: cover; aspect-ratio: 1; background-color: #000;">
+                    </div>
+                </div>
+                
+                <!-- Product Info -->
+                <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; justify-content: center;">
+                    <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">{{ product.name }}</h1>
+                    <p class="product-price" style="font-size: 2rem; margin-bottom: 1.5rem;">${{ "%.2f"|format(product.price) }}</p>
+                    
+                    <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem; line-height: 1.8;">
+                        {{ product.description }}
+                    </p>
+                    
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                        <input type="number" name="quantity" value="1" min="1" class="form-control" style="width: 80px; text-align: center;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1; font-size: 1.1rem;">
+                            <i class="fa-solid fa-cart-plus" style="margin-right: 0.5rem;"></i> Add to Cart
+                        </button>
+                    </form>
+                    
+                    <div style="border-top: 1px solid var(--glass-border); padding-top: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <p style="margin-bottom: 0.5rem;"><i class="fa-solid fa-truck" style="width: 20px;"></i> Free shipping on orders over $100</p>
+                        <p><i class="fa-solid fa-rotate-left" style="width: 20px;"></i> 30-day money-back guarantee</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    <!-- Similar Products Section -->
+<section style="margin-top: 4rem;">
+    <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+        Similar Products
+    </h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2rem;">
+    {% for sim_product in similar_products %}
+<div class="glass"
+     style="border-radius: 16px; padding: 1rem; display: flex; flex-direction: column; justify-content: space-between;">
+
+    <a href="{{ url_for('product_detail', product_id=sim_product.id) }}" style="text-decoration: none; color: inherit;">
+        <img src="{{ sim_product.image }}" alt="{{ sim_product.name }}"
+             style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background-color: #000; margin-bottom: 1rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; font-weight: 600;">{{ sim_product.name }}</h3>
+    </a>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 0.5rem;">
+<span style="font-weight: 700; color: var(--text-primary);">${{ "%.2f"|format(sim_product.price) }}</span>
+
+    <!-- Simple form to add directly to cart from suggestions -->
+    <form action="{{ url_for('add_to_cart', product_id=sim_product.id) }}" method="POST">
+        <button type="submit" class="btn btn-primary"
+                style="padding: 0.5rem 0.8rem; font-size: 0.9rem; border-radius: 8px;">
+            <i class="fa-solid fa-cart-plus"></i>
+        </button>
+    </form>
+</div>
+
+</div>
+    {% else %}
+    <p style="color: var(--text-secondary);">No similar products found.</p>
+    {% endfor %}
+</div>
+</section>
+    </main>
+
+    {% include 'share/footer.html' %}
+
+</body>
+</html>
